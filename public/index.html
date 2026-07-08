@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quiz Generator | BINIT SARMA</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+</head>
+<body>
+    <!-- Welcome Popup -->
+    <div id="welcome-popup" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Welcome! ❤️</h2>
+            <p>Created by <strong>BINIT SARMA</strong></p>
+            <p>Upload your notes or PDF and start taking quizzes to boost your learning!</p>
+            <p>Have a good day!</p>
+            <button id="start-btn" class="primary-btn">Let's Go!</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>AI Quiz Generator</h1>
+            </div>
+            <nav>
+                <button id="history-toggle-btn" class="secondary-btn"><i class="fas fa-history"></i> History</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Configuration Section -->
+        <section id="setup-section" class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-plus-circle"></i> Create New Quiz</h2>
+            </div>
+            <div class="card-body">
+                <div class="input-group">
+                    <label for="notes-input">Paste your notes here or upload a PDF</label>
+                    <textarea id="notes-input" placeholder="Enter your study material here..."></textarea>
+                    <div class="file-upload">
+                        <input type="file" id="pdf-upload" accept=".pdf" hidden>
+                        <label for="pdf-upload" class="upload-btn">
+                            <i class="fas fa-file-pdf"></i> Upload PDF
+                        </label>
+                        <span id="file-name">No file chosen</span>
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label for="question-count">Number of Questions</label>
+                        <select id="question-count">
+                            <option value="5">5 Questions</option>
+                            <option value="10" selected>10 Questions</option>
+                            <option value="15">15 Questions</option>
+                            <option value="20">20 Questions</option>
+                            <option value="25">25 Questions</option>
+                            <option value="30">30 Questions</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="difficulty">Difficulty Level</label>
+                        <select id="difficulty">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="question-type">Question Type</label>
+                        <select id="question-type">
+                            <option value="MCQ">Multiple Choice (MCQ)</option>
+                            <option value="True False">True / False</option>
+                            <option value="Mixed" selected>Mixed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="generate-btn" class="primary-btn full-width">
+                    <i class="fas fa-magic"></i> Generate Quiz
+                </button>
+            </div>
+        </section>
+
+        <!-- Loading Section -->
+        <section id="loading-section" class="card hidden">
+            <div class="loading-container">
+                <div class="spinner"></div>
+                <p>Generating your personalized quiz...</p>
+                <p class="small">This usually takes about 10-20 seconds.</p>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz-section" class="card hidden">
+            <div class="quiz-header">
+                <div class="quiz-info">
+                    <span id="question-number">Question 1 of 10</span>
+                    <div class="timer-container">
+                        <i class="fas fa-clock"></i>
+                        <span id="timer">30s</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-bar" style="width: 10%;"></div>
+                </div>
+            </div>
+            <div class="quiz-body">
+                <h3 id="question-text">Loading question...</h3>
+                <div id="options-container" class="options-grid">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+            <div class="quiz-footer">
+                <button id="prev-btn" class="secondary-btn" disabled><i class="fas fa-arrow-left"></i> Previous</button>
+                <div class="footer-right">
+                    <button id="skip-btn" class="secondary-btn">Skip</button>
+                    <button id="next-btn" class="primary-btn">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="card hidden">
+            <div class="results-header">
+                <h2>Quiz Completed!</h2>
+                <div class="score-display">
+                    <span id="final-score">0/10</span>
+                    <p>Your Score</p>
+                </div>
+            </div>
+            <div class="results-body">
+                <div id="results-summary">
+                    <!-- Summary of performance -->
+                </div>
+                <div class="results-actions">
+                    <button id="retake-btn" class="secondary-btn"><i class="fas fa-redo"></i> Retake Quiz</button>
+                    <button id="download-pdf-btn" class="secondary-btn"><i class="fas fa-file-download"></i> Download PDF</button>
+                    <button id="new-quiz-btn" class="primary-btn"><i class="fas fa-plus"></i> New Quiz</button>
+                </div>
+                <div id="explanations-container">
+                    <h3>Review Answers</h3>
+                    <!-- Explanations will be injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section (Overlay) -->
+        <section id="history-section" class="side-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-history"></i> Quiz History</h2>
+                <button id="close-history" class="close-btn">&times;</button>
+            </div>
+            <div id="history-list" class="panel-body">
+                <p class="empty-msg">No quiz history yet.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Created with ❤️ by <strong>BINIT SARMA</strong></p>
+            <p>&copy; 2026 AI Quiz Generator. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

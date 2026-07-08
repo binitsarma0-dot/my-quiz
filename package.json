@@ -1,0 +1,17 @@
+{
+  "name": "ai-quiz-generator",
+  "version": "1.0.0",
+  "description": "Production-ready AI Quiz Generator using Vercel Serverless Functions and Gemini API",
+  "main": "api/gemini.js",
+  "dependencies": {
+    "@google/generative-ai": "^0.14.1"
+  },
+  "devDependencies": {
+    "vercel": "^34.2.0"
+  },
+  "scripts": {
+    "start": "vercel dev"
+  },
+  "author": "BINIT SARMA",
+  "license": "MIT"
+}
